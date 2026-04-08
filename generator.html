@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boarding Pass Data Entry</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --panel-2: #18233a;
+      --text: #e8eefc;
+      --muted: #9fb0d1;
+      --accent: #7cb7ff;
+      --accent-2: #4f8fe6;
+      --border: #2a3b5f;
+      --danger: #ff7b7b;
+      --success: #7ee0a1;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(124, 183, 255, 0.14), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(79, 143, 230, 0.12), transparent 25%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 32px 18px;
+    }
+
+    .page {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 28px;
+      background: linear-gradient(145deg, rgba(124,183,255,0.12), rgba(255,255,255,0.02));
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(124, 183, 255, 0.12);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+    }
+
+    form {
+      padding: 24px 28px 28px;
+    }
+
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #dce6ff;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+      margin-left: 6px;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(124, 183, 255, 0.15);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 13px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      color: #08101d;
+    }
+
+    .secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .preview {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 24px;
+      height: fit-content;
+    }
+
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .boarding-pass {
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #f4f7ff, #dbe7ff);
+      color: #10203c;
+      min-height: 360px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+    }
+
+    .bp-top {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 20px;
+      background: linear-gradient(120deg, #d8e8ff, #edf4ff);
+      border-bottom: 1px dashed rgba(16, 32, 60, 0.25);
+    }
+
+    .airline {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .route {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .airport-code {
+      font-size: 42px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .route-arrow {
+      font-size: 22px;
+      opacity: 0.65;
+      font-weight: 700;
+    }
+
+    .bp-body {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 20px;
+    }
+
+    .bp-block small {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.6;
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .bp-block strong {
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .bp-footer {
+      border-top: 1px dashed rgba(16, 32, 60, 0.25);
+      padding: 18px 20px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .barcode-box {
+      width: 170px;
+      height: 170px;
+      border-radius: 12px;
+      border: 1px solid rgba(16, 32, 60, 0.15);
+      background: #fff;
+      display: block;
+    }
+
+    .json-box {
+      background: #09101d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .json-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    pre {
+      margin: 0;
+      padding: 16px;
+      overflow: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #d5e4ff;
+    }
+
+    .error {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .grid,
+      .bp-body,
+      .bp-footer,
+      .bp-top {
+        grid-template-columns: 1fr;
+      }
+
+      form,
+      .hero,
+      .preview {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="card">
+      <div class="hero">
+        <span class="eyebrow">Boarding Pass Builder</span>
+        <h1>Enter passenger and flight data</h1>
+      </div>
+
+      <form id="boardingPassForm">
+        <div class="section">
+          <h2>Passenger</h2>
+          <div class="grid">
+            <div class="field full">
+              <label for="passengerName">Passenger name <span class="hint">SURNAME/FIRSTNAME format is common</span></label>
+              <input id="passengerName" name="passengerName" type="text" placeholder="DOE/JOHN" required />
+            </div>
+            <div class="field">
+              <label for="ticketNumber">Ticket number</label>
+              <input id="ticketNumber" name="ticketNumber" type="text" placeholder="2201234567890" />
+            </div>
+            <div class="field">
+              <label for="frequentFlyer">Frequent flyer number</label>
+              <input id="frequentFlyer" name="frequentFlyer" type="text" placeholder="Optional" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Flight</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="airline">Airline</label>
+              <input id="airline" name="airline" type="text" placeholder="LH" required />
+            </div>
+            <div class="field">
+              <label for="flightNumber">Flight number</label>
+              <input id="flightNumber" name="flightNumber" type="text" placeholder="LH123" required />
+            </div>
+            <div class="field">
+              <label for="fromAirport">Departure airport <span class="hint">IATA</span></label>
+              <input id="fromAirport" name="fromAirport" type="text" placeholder="MUC" maxlength="3" required />
+            </div>
+            <div class="field">
+              <label for="toAirport">Destination airport <span class="hint">IATA</span></label>
+              <input id="toAirport" name="toAirport" type="text" placeholder="JFK" maxlength="3" required />
+            </div>
+            <div class="field">
+              <label for="flightDate">Flight date</label>
+              <input id="flightDate" name="flightDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="departureTime">Departure time</label>
+              <input id="departureTime" name="departureTime" type="time" required />
+            </div>
+            <div class="field">
+              <label for="boardingTime">Boarding time</label>
+              <input id="boardingTime" name="boardingTime" type="time" />
+            </div>
+            <div class="field">
+              <label for="gate">Gate</label>
+              <input id="gate" name="gate" type="text" placeholder="G12" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Seat and boarding</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="seat">Seat</label>
+              <input id="seat" name="seat" type="text" placeholder="14A" />
+            </div>
+            <div class="field">
+              <label for="boardingGroup">Boarding group / zone</label>
+              <input id="boardingGroup" name="boardingGroup" type="text" placeholder="2" />
+            </div>
+            <div class="field">
+              <label for="travelClass">Class</label>
+              <select id="travelClass" name="travelClass">
+                <option value="Y">Economy</option>
+                <option value="J">Business</option>
+                <option value="F">First</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sequenceNumber">Sequence number</label>
+              <input id="sequenceNumber" name="sequenceNumber" type="text" placeholder="0012" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Extra data</h2>
+          <div class="grid">
+            <div class="field">
+              <label for="pnr">Booking reference / PNR</label>
+              <input id="pnr" name="pnr" type="text" placeholder="XZY123" />
+            </div>
+            <div class="field">
+              <label for="terminal">Terminal</label>
+              <input id="terminal" name="terminal" type="text" placeholder="2" />
+            </div>
+            <!-- <div class="field full">
+              <label for="remarks">Remarks</label>
+              <textarea id="remarks" name="remarks" placeholder="Optional notes or special service info"></textarea>
+            </div> -->
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="primary">Generate data object</button>
+          <button type="button" class="secondary" id="fillDemo">Fill demo values</button>
+          <button type="reset" class="secondary">Clear form</button>
+        </div>
+
+        <div class="error" id="errorBox">Please fill all required fields first.</div>
+      </form>
+    </section>
+
+    <aside class="card preview">
+      <div class="preview-header">
+        <div>
+          <h2 style="margin:0 0 6px; font-size: 18px;">Live preview</h2>
+        </div>
+      </div>
+
+      <div class="boarding-pass" id="boardingPassPreview">
+        <div class="bp-top">
+          <div>
+            <div class="airline" id="previewAirline">Airline</div>
+            <div class="route">
+              <span class="airport-code" id="previewFrom">MUC</span>
+              <span class="route-arrow">→</span>
+              <span class="airport-code" id="previewTo">JFK</span>
+            </div>
+          </div>
+          <div style="text-align:right; align-self:start;">
+            <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.08em; opacity:0.6; font-weight:700;">Flight</div>
+            <div style="font-size:24px; font-weight:900;" id="previewFlightNumber">LH123</div>
+          </div>
+        </div>
+
+        <div class="bp-body">
+          <div class="bp-block"><small>Passenger</small><strong id="previewPassenger">DOE/JOHN</strong></div>
+          <div class="bp-block"><small>PNR</small><strong id="previewPnr">XZY123</strong></div>
+          <div class="bp-block"><small>Date</small><strong id="previewDate">2026-04-08</strong></div>
+          <div class="bp-block"><small>Departure</small><strong id="previewDeparture">10:35</strong></div>
+          <div class="bp-block"><small>Boarding</small><strong id="previewBoarding">10:00</strong></div>
+          <div class="bp-block"><small>Gate</small><strong id="previewGate">G12</strong></div>
+          <div class="bp-block"><small>Seat</small><strong id="previewSeat">14A</strong></div>
+          <div class="bp-block"><small>Class / Zone</small><strong id="previewClassZone">Economy / 2</strong></div>
+        </div>
+
+        <div class="bp-footer">
+          <div>
+            <div class="bp-block"><small>Ticket / Sequence</small><strong id="previewTicketSeq">2201234567890 / 0012</strong></div>
+          </div>
+          <canvas id="safeAztecCanvas" class="barcode-box" aria-label="Safe demo Aztec code"></canvas>
+        </div>
+      </div>
+
+      <div class="json-box">
+        <div class="json-head">JavaScript object output</div>
+        <pre id="jsonOutput">{}</pre>
+      </div>
+    </aside>
+  </div>
+
+  <script type="text/javascript" src="https://unpkg.com/bwip-js/dist/bwip-js-min.js"></script>
+  <script>
+    const form = document.getElementById('boardingPassForm');
+    const jsonOutput = document.getElementById('jsonOutput');
+    const errorBox = document.getElementById('errorBox');
+    const fillDemoButton = document.getElementById('fillDemo');
+    const safeAztecCanvas = document.getElementById('safeAztecCanvas');
+
+    function normalizeAirportCode(value) {
+      return value.trim().toUpperCase();
+    }
+
+    function buildBoardingPassData(formData) {
+      return {
+        passenger: {
+          name: formData.get('passengerName')?.trim() || '',
+          ticketNumber: formData.get('ticketNumber')?.trim() || '',
+          frequentFlyer: formData.get('frequentFlyer')?.trim() || ''
+        },
+        flight: {
+          airline: formData.get('airline')?.trim() || '',
+          flightNumber: formData.get('flightNumber')?.trim() || '',
+          fromAirport: normalizeAirportCode(formData.get('fromAirport') || ''),
+          toAirport: normalizeAirportCode(formData.get('toAirport') || ''),
+          flightDate: formData.get('flightDate') || '',
+          departureTime: formData.get('departureTime') || '',
+          boardingTime: formData.get('boardingTime') || '',
+          gate: formData.get('gate')?.trim() || '',
+          terminal: formData.get('terminal')?.trim() || ''
+        },
+        boarding: {
+          seat: formData.get('seat')?.trim() || '',
+          group: formData.get('boardingGroup')?.trim() || '',
+          travelClass: formData.get('travelClass') || '',
+          sequenceNumber: formData.get('sequenceNumber')?.trim() || ''
+        },
+        booking: {
+          pnr: formData.get('pnr')?.trim() || '',
+          remarks: formData.get('remarks')?.trim() || ''
+        }
+      };
+    }
+
+    function setText(id, value, fallback = '—') {
+      document.getElementById(id).textContent = value || fallback;
+    }
+
+    function updatePreview(data) {
+      setText('previewAirline', data.flight.airline, 'Airline');
+      setText('previewFrom', data.flight.fromAirport, '---');
+      setText('previewTo', data.flight.toAirport, '---');
+      setText('previewFlightNumber', data.flight.flightNumber, '---');
+      setText('previewPassenger', data.passenger.name, 'Passenger');
+      setText('previewPnr', data.booking.pnr, '------');
+      setText('previewDate', data.flight.flightDate, '---- -- --');
+      setText('previewDeparture', data.flight.departureTime, '--:--');
+      setText('previewBoarding', data.flight.boardingTime, '--:--');
+      setText('previewGate', data.flight.gate, '--');
+      setText('previewSeat', data.boarding.seat, '--');
+
+      const classZone = [data.boarding.travelClass, data.boarding.group].filter(Boolean).join(' / ');
+      setText('previewClassZone', classZone, '--');
+
+      const ticketSeq = [data.passenger.ticketNumber, data.boarding.sequenceNumber].filter(Boolean).join(' / ');
+      setText('previewTicketSeq', ticketSeq, '--');
+    }
+
+    function toJulianDayOfYear(date) {
+      const start = new Date(date.getFullYear(), 0, 0);
+      const diff = date - start;
+      const oneDay = 1000 * 60 * 60 * 24;
+      const day = Math.floor(diff / oneDay);
+
+      return String(day).padStart(3, '0');
+    }
+
+    function buildSafeAztecPayload(data) {
+      const name = (data.passenger.name || 'UNKNOWN').replace(/[^A-Z0-9/ -]/gi, '').toUpperCase();
+      const pnr = (data.booking.pnr || 'XZY123').toUpperCase();
+      const from = (data.flight.fromAirport || 'XXX').replace(/[^A-Z]/gi, '').slice(0, 3).toUpperCase();
+      const to = (data.flight.toAirport || 'YYY').replace(/[^A-Z]/gi, '').slice(0, 3).toUpperCase();
+      const airline = (data.flight.airline || 'LH').replace(/[^A-Z]/gi, '').slice(0, 3).toUpperCase();
+      const flightNumber = (data.flight.flightNumber || '1234').replace(/[^0-9]/gi, '').slice(0, 3).toUpperCase();
+      const date = toJulianDayOfYear(new Date(data.flight.flightDate || "2026-01-01"));
+      const cabin = (data.boarding.travelClass || "F").toUpperCase();
+      const seat = (data.boarding.seat || "035A").toUpperCase();
+      const sequenceNumber = (data.boarding.sequenceNumber || "0001").toUpperCase();
+
+      return `M1${name}            E${pnr} ${from}${to}${airline} ${flightNumber} ${date}${cabin}${seat}${sequenceNumber}`;
+    }
+
+    function renderSafeAztec(data) {
+      const payload = buildSafeAztecPayload(data);
+
+      try {
+        bwipjs.toCanvas(safeAztecCanvas, {
+          bcid: 'azteccode',
+          text: payload,
+          scale: 4,
+          padding: 4,
+          backgroundcolor: 'FFFFFF'
+        });
+      } catch (error) {
+        console.error('Aztec render failed:', error);
+      }
+    }
+
+    function updateOutput() {
+      const formData = new FormData(form);
+      const boardingPassData = buildBoardingPassData(formData);
+
+      window.boardingPassData = boardingPassData;
+      window.safeAztecPayload = buildSafeAztecPayload(boardingPassData);
+      jsonOutput.textContent = JSON.stringify(boardingPassData, null, 2);
+      updatePreview(boardingPassData);
+      renderSafeAztec(boardingPassData);
+
+      return boardingPassData;
+    }
+
+    form.addEventListener('input', () => {
+      errorBox.style.display = 'none';
+      updateOutput();
+    });
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      if (!form.reportValidity()) {
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const boardingPassData = updateOutput();
+    });
+
+    fillDemoButton.addEventListener('click', () => {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+
+      document.getElementById('passengerName').value = 'DOE/JOHN';
+      document.getElementById('ticketNumber').value = '2201234567890';
+      document.getElementById('frequentFlyer').value = 'LH00998877';
+      document.getElementById('airline').value = 'LH';
+      document.getElementById('flightNumber').value = 'LH410';
+      document.getElementById('fromAirport').value = 'MUC';
+      document.getElementById('toAirport').value = 'JFK';
+      document.getElementById('flightDate').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('departureTime').value = '10:35';
+      document.getElementById('boardingTime').value = '10:00';
+      document.getElementById('gate').value = 'G12';
+      document.getElementById('seat').value = '14A';
+      document.getElementById('boardingGroup').value = '2';
+      document.getElementById('sequenceNumber').value = '0012';
+      document.getElementById('pnr').value = 'AB12CD';
+      document.getElementById('terminal').value = '2';
+      document.getElementById('remarks').value = 'Priority boarding';
+      document.getElementById('travelClass').value = 'J';
+
+      updateOutput();
+    });
+
+    form.addEventListener('reset', () => {
+      requestAnimationFrame(() => {
+        errorBox.style.display = 'none';
+        updateOutput();
+      });
+    });
+
+    updateOutput();
+  </script>
+</body>
+</html>
