@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://unpkg.com/bwip-js/dist/bwip-js-min.js"></script>
   <title>Boarding Pass Data Entry</title>
   <style>
     :root {
@@ -26,11 +27,8 @@
       margin: 0;
       font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background:
-        radial-gradient(circle at top right, rgba(124, 183, 255, 0.14), transparent 28%),
-        radial-gradient(circle at bottom left, rgba(79, 143, 230, 0.12), transparent 25%),
         var(--bg);
       color: var(--text);
-      min-height: 100vh;
       padding: 32px 18px;
     }
 
@@ -261,20 +259,18 @@
 
     .bp-footer {
       border-top: 1px dashed rgba(16, 32, 60, 0.25);
-      padding: 18px 20px 20px;
+      padding: 20px 20px;
       display: grid;
-      grid-template-columns: 1fr auto;
+      place-items: center;
       gap: 14px;
-      align-items: end;
     }
 
     .barcode-box {
-      width: 170px;
+      max-width: 100%;
       height: 170px;
       border-radius: 12px;
       border: 1px solid rgba(16, 32, 60, 0.15);
       background: #fff;
-      display: block;
     }
 
     .json-box {
@@ -350,16 +346,8 @@
           <h2>Passenger</h2>
           <div class="grid">
             <div class="field full">
-              <label for="passengerName">Passenger name <span class="hint">SURNAME/FIRSTNAME format is common</span></label>
+              <label for="passengerName">Passenger name <span class="hint">SURNAME/FIRSTNAME</span></label>
               <input id="passengerName" name="passengerName" type="text" placeholder="DOE/JOHN" required />
-            </div>
-            <div class="field">
-              <label for="ticketNumber">Ticket number</label>
-              <input id="ticketNumber" name="ticketNumber" type="text" placeholder="2201234567890" />
-            </div>
-            <div class="field">
-              <label for="frequentFlyer">Frequent flyer number</label>
-              <input id="frequentFlyer" name="frequentFlyer" type="text" placeholder="Optional" />
             </div>
           </div>
         </div>
@@ -369,7 +357,7 @@
           <div class="grid">
             <div class="field">
               <label for="airline">Airline</label>
-              <input id="airline" name="airline" type="text" placeholder="LH" required />
+              <input id="airline" name="airline" type="text" placeholder="LH" maxlength="3" required />
             </div>
             <div class="field">
               <label for="flightNumber">Flight number</label>
@@ -388,14 +376,6 @@
               <input id="flightDate" name="flightDate" type="date" required />
             </div>
             <div class="field">
-              <label for="departureTime">Departure time</label>
-              <input id="departureTime" name="departureTime" type="time" required />
-            </div>
-            <div class="field">
-              <label for="boardingTime">Boarding time</label>
-              <input id="boardingTime" name="boardingTime" type="time" />
-            </div>
-            <div class="field">
               <label for="gate">Gate</label>
               <input id="gate" name="gate" type="text" placeholder="G12" />
             </div>
@@ -408,10 +388,6 @@
             <div class="field">
               <label for="seat">Seat</label>
               <input id="seat" name="seat" type="text" placeholder="14A" />
-            </div>
-            <div class="field">
-              <label for="boardingGroup">Boarding group / zone</label>
-              <input id="boardingGroup" name="boardingGroup" type="text" placeholder="2" />
             </div>
             <div class="field">
               <label for="travelClass">Class</label>
@@ -429,20 +405,24 @@
         </div>
 
         <div class="section">
-          <h2>Extra data</h2>
+          <h2>Booking</h2>
           <div class="grid">
             <div class="field">
               <label for="pnr">Booking reference / PNR</label>
               <input id="pnr" name="pnr" type="text" placeholder="XZY123" />
             </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Barcode Type</h2>
+          <div class="grid">
             <div class="field">
-              <label for="terminal">Terminal</label>
-              <input id="terminal" name="terminal" type="text" placeholder="2" />
+              <select id="code" name="code">
+                <option value="pdf417">pdf417</option>
+                <option value="azteccode">aztec</option>
+              </select>
             </div>
-            <!-- <div class="field full">
-              <label for="remarks">Remarks</label>
-              <textarea id="remarks" name="remarks" placeholder="Optional notes or special service info"></textarea>
-            </div> -->
           </div>
         </div>
 
@@ -483,18 +463,13 @@
           <div class="bp-block"><small>Passenger</small><strong id="previewPassenger">DOE/JOHN</strong></div>
           <div class="bp-block"><small>PNR</small><strong id="previewPnr">XZY123</strong></div>
           <div class="bp-block"><small>Date</small><strong id="previewDate">2026-04-08</strong></div>
-          <div class="bp-block"><small>Departure</small><strong id="previewDeparture">10:35</strong></div>
-          <div class="bp-block"><small>Boarding</small><strong id="previewBoarding">10:00</strong></div>
           <div class="bp-block"><small>Gate</small><strong id="previewGate">G12</strong></div>
           <div class="bp-block"><small>Seat</small><strong id="previewSeat">14A</strong></div>
-          <div class="bp-block"><small>Class / Zone</small><strong id="previewClassZone">Economy / 2</strong></div>
+          <div class="bp-block"><small>Class</small><strong id="previewClass">Economy</strong></div>
         </div>
 
         <div class="bp-footer">
-          <div>
-            <div class="bp-block"><small>Ticket / Sequence</small><strong id="previewTicketSeq">2201234567890 / 0012</strong></div>
-          </div>
-          <canvas id="safeAztecCanvas" class="barcode-box" aria-label="Safe demo Aztec code"></canvas>
+          <canvas id="aztecCanvas" class="barcode-box" aria-label="Aztec code"></canvas>
         </div>
       </div>
 
@@ -505,13 +480,12 @@
     </aside>
   </div>
 
-  <script type="text/javascript" src="https://unpkg.com/bwip-js/dist/bwip-js-min.js"></script>
   <script>
     const form = document.getElementById('boardingPassForm');
     const jsonOutput = document.getElementById('jsonOutput');
     const errorBox = document.getElementById('errorBox');
     const fillDemoButton = document.getElementById('fillDemo');
-    const safeAztecCanvas = document.getElementById('safeAztecCanvas');
+    const aztecCanvas = document.getElementById('aztecCanvas');
 
     function normalizeAirportCode(value) {
       return value.trim().toUpperCase();
@@ -521,8 +495,6 @@
       return {
         passenger: {
           name: formData.get('passengerName')?.trim() || '',
-          ticketNumber: formData.get('ticketNumber')?.trim() || '',
-          frequentFlyer: formData.get('frequentFlyer')?.trim() || ''
         },
         flight: {
           airline: formData.get('airline')?.trim() || '',
@@ -530,26 +502,37 @@
           fromAirport: normalizeAirportCode(formData.get('fromAirport') || ''),
           toAirport: normalizeAirportCode(formData.get('toAirport') || ''),
           flightDate: formData.get('flightDate') || '',
-          departureTime: formData.get('departureTime') || '',
-          boardingTime: formData.get('boardingTime') || '',
           gate: formData.get('gate')?.trim() || '',
-          terminal: formData.get('terminal')?.trim() || ''
         },
         boarding: {
           seat: formData.get('seat')?.trim() || '',
-          group: formData.get('boardingGroup')?.trim() || '',
           travelClass: formData.get('travelClass') || '',
           sequenceNumber: formData.get('sequenceNumber')?.trim() || ''
         },
         booking: {
           pnr: formData.get('pnr')?.trim() || '',
-          remarks: formData.get('remarks')?.trim() || ''
+        },
+        code: {
+          type: formData.get('code'),
         }
       };
     }
 
     function setText(id, value, fallback = '—') {
       document.getElementById(id).textContent = value || fallback;
+    }
+
+    function decodeTravelClass(travelClass) {
+      switch (travelClass) {
+        case "F":
+          return "First";
+        case "J":
+          return "Business";
+        case "Y":
+          return "Economy";
+        default:
+          return "--"
+      }
     }
 
     function updatePreview(data) {
@@ -560,16 +543,9 @@
       setText('previewPassenger', data.passenger.name, 'Passenger');
       setText('previewPnr', data.booking.pnr, '------');
       setText('previewDate', data.flight.flightDate, '---- -- --');
-      setText('previewDeparture', data.flight.departureTime, '--:--');
-      setText('previewBoarding', data.flight.boardingTime, '--:--');
       setText('previewGate', data.flight.gate, '--');
       setText('previewSeat', data.boarding.seat, '--');
-
-      const classZone = [data.boarding.travelClass, data.boarding.group].filter(Boolean).join(' / ');
-      setText('previewClassZone', classZone, '--');
-
-      const ticketSeq = [data.passenger.ticketNumber, data.boarding.sequenceNumber].filter(Boolean).join(' / ');
-      setText('previewTicketSeq', ticketSeq, '--');
+      setText('previewClass', decodeTravelClass(data.boarding.travelClass), '--');
     }
 
     function toJulianDayOfYear(date) {
@@ -581,7 +557,7 @@
       return String(day).padStart(3, '0');
     }
 
-    function buildSafeAztecPayload(data) {
+    function buildAztecPayload(data) {
       const name = (data.passenger.name || 'UNKNOWN').replace(/[^A-Z0-9/ -]/gi, '').toUpperCase();
       const pnr = (data.booking.pnr || 'XZY123').toUpperCase();
       const from = (data.flight.fromAirport || 'XXX').replace(/[^A-Z]/gi, '').slice(0, 3).toUpperCase();
@@ -596,12 +572,12 @@
       return `M1${name}            E${pnr} ${from}${to}${airline} ${flightNumber} ${date}${cabin}${seat}${sequenceNumber}`;
     }
 
-    function renderSafeAztec(data) {
-      const payload = buildSafeAztecPayload(data);
+    function renderAztecCode(data) {
+      const payload = buildAztecPayload(data);
 
       try {
-        bwipjs.toCanvas(safeAztecCanvas, {
-          bcid: 'azteccode',
+        bwipjs.toCanvas(aztecCanvas, {
+          bcid: new FormData(form).get('code'),
           text: payload,
           scale: 4,
           padding: 4,
@@ -617,10 +593,10 @@
       const boardingPassData = buildBoardingPassData(formData);
 
       window.boardingPassData = boardingPassData;
-      window.safeAztecPayload = buildSafeAztecPayload(boardingPassData);
+      window.aztecPayload = buildAztecPayload(boardingPassData);
       jsonOutput.textContent = JSON.stringify(boardingPassData, null, 2);
       updatePreview(boardingPassData);
-      renderSafeAztec(boardingPassData);
+      renderAztecCode(boardingPassData);
 
       return boardingPassData;
     }
@@ -648,23 +624,16 @@
       const dd = String(today.getDate()).padStart(2, '0');
 
       document.getElementById('passengerName').value = 'DOE/JOHN';
-      document.getElementById('ticketNumber').value = '2201234567890';
-      document.getElementById('frequentFlyer').value = 'LH00998877';
       document.getElementById('airline').value = 'LH';
       document.getElementById('flightNumber').value = 'LH410';
       document.getElementById('fromAirport').value = 'MUC';
       document.getElementById('toAirport').value = 'JFK';
       document.getElementById('flightDate').value = `${yyyy}-${mm}-${dd}`;
-      document.getElementById('departureTime').value = '10:35';
-      document.getElementById('boardingTime').value = '10:00';
       document.getElementById('gate').value = 'G12';
       document.getElementById('seat').value = '14A';
-      document.getElementById('boardingGroup').value = '2';
-      document.getElementById('sequenceNumber').value = '0012';
-      document.getElementById('pnr').value = 'AB12CD';
-      document.getElementById('terminal').value = '2';
-      document.getElementById('remarks').value = 'Priority boarding';
       document.getElementById('travelClass').value = 'J';
+      document.getElementById('sequenceNumber').value = '0012';
+      document.getElementById('pnr').value = 'XYZ123';
 
       updateOutput();
     });
